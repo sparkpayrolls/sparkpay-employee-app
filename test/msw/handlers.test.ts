@@ -1,11 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { $api } from "@/services/api";
 import { server } from "./server";
 import { api } from "./handlers";
 import * as fixtures from "./fixtures";
 
+const authed = { Authorization: `Bearer ${fixtures.tokens.accessToken}` };
+
 describe("MSW handlers", () => {
+  beforeEach(() => {
+    localStorage.setItem("accessToken", fixtures.tokens.accessToken);
+  });
+
   it.each([
     ["GET", "users/me", fixtures.user],
     ["GET", "dashboards/employees", fixtures.dashboard],
@@ -22,7 +28,7 @@ describe("MSW handlers", () => {
   ])("%s /%s answers with the { message, data } envelope", async (method, path, data) => {
     const response = await fetch(api(path), {
       method,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authed },
       body: method === "GET" ? undefined : "{}",
     });
     const body = await response.json();
@@ -30,6 +36,26 @@ describe("MSW handlers", () => {
     expect(response.status).toBe(200);
     expect(typeof body.message).toBe("string");
     expect(body.data).toEqual(data);
+  });
+
+  it.each([
+    ["GET", "users/me"],
+    ["GET", "dashboards/employees"],
+    ["GET", "employee-payrolls/payroll-history"],
+    ["GET", "employee-payrolls/payslip/payslip-1"],
+    ["POST", "employees/join"],
+    ["GET", "payouts/country-ng/banks"],
+    ["POST", "payments/resolve-account"],
+  ])("%s /%s is 401 without a token", async (method, path) => {
+    const withNone = await fetch(api(path), { method });
+    // what the app sends when nothing is stored
+    const withNull = await fetch(api(path), {
+      method,
+      headers: { Authorization: "Bearer null" },
+    });
+
+    expect(withNone.status).toBe(401);
+    expect(withNull.status).toBe(401);
   });
 
   it("serves both refresh routes", async () => {

@@ -138,6 +138,7 @@ const Settings: React.FC = () => {
                 </label>
               </div>
               <button
+                type="button"
                 onClick={() => navigate("/app/accounts")}
                 className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-primary/10 dark:hover:bg-accent-blue/20 transition-colors interactive-scale"
               >
@@ -151,7 +152,7 @@ const Settings: React.FC = () => {
                   chevron_right
                 </span>
               </button>
-              <button className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-primary/10 dark:hover:bg-accent-blue/20 transition-colors interactive-scale">
+              <button type="button" className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-primary/10 dark:hover:bg-accent-blue/20 transition-colors interactive-scale">
                 <span className="text-base font-medium text-text-light dark:text-text-dark">
                   Change Password
                 </span>
@@ -162,7 +163,7 @@ const Settings: React.FC = () => {
                   chevron_right
                 </span>
               </button>
-              <button className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-primary/10 dark:hover:bg-accent-blue/20 transition-colors interactive-scale">
+              <button type="button" className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-primary/10 dark:hover:bg-accent-blue/20 transition-colors interactive-scale">
                 <span className="text-base font-medium text-text-light dark:text-text-dark">
                   Personal Preferences
                 </span>
@@ -174,6 +175,7 @@ const Settings: React.FC = () => {
                 </span>
               </button>
               <button
+                type="button"
                 onClick={handleLogout}
                 className="w-full flex items-center justify-between text-left p-3 rounded-lg hover:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors interactive-scale"
               >

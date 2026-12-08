@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import DefaultLayout from "@/components/DefaultLayout";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { tokens } from "./msw/fixtures";
 
 /**
  * Renders a page the way App.tsx does: inside the theme provider and the
@@ -42,6 +43,6 @@ export const renderPage = (
 
 /** What the app has after a sign-in. */
 export const signIn = () => {
-  localStorage.setItem("accessToken", "test-access-token");
-  localStorage.setItem("refreshToken", "test-refresh-token");
+  localStorage.setItem("accessToken", tokens.accessToken);
+  localStorage.setItem("refreshToken", tokens.refreshToken);
 };

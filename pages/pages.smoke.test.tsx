@@ -4,6 +4,9 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { server } from "@/test/msw/server";
+import { api } from "@/test/msw/handlers";
 import useStore from "@/store";
 import { renderPage, signIn } from "@/test/renderPage";
 import * as fixtures from "@/test/msw/fixtures";
@@ -94,7 +97,18 @@ describe("page smoke tests", () => {
     expect(screen.getAllByText(fixtures.company.name).length).toBeGreaterThan(0);
   });
 
-  it("Settings shows the signed-in person's profile", async () => {
+  it("PayslipDetail shows not found for someone else's payslip", async () => {
+    signIn();
+    renderPage(<PayslipDetail />, {
+      path: "/app/payslip/:payslipId",
+      url: "/app/payslip/someone-elses",
+    });
+
+    expect(await screen.findByText("Payslip Not Found")).toBeTruthy();
+    expect(screen.queryByText(fixtures.company.name)).toBeNull();
+  });
+
+  it("Settings shows the profile, and Logout signs out", async () => {
     signIn();
     renderPage(<Settings />, { path: "/app/settings" });
 
@@ -103,7 +117,22 @@ describe("page smoke tests", () => {
         `${fixtures.user.firstname} ${fixtures.user.lastname}`
       )
     ).toBeTruthy();
-    expect(screen.getByText("Logout")).toBeTruthy();
+    const profileUpdates: Request[] = [];
+    server.use(
+      http.put(api("users/me"), ({ request }) => {
+        profileUpdates.push(request);
+        return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+      })
+    );
+    fireEvent.click(screen.getByText("Logout"));
+
+    expect(await screen.findByText("login screen")).toBeTruthy();
+    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("refreshToken")).toBeNull();
+    expect(useStore.getState().user).toBeNull();
+    // Logout sits inside the profile form: it must not also submit it
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(profileUpdates).toHaveLength(0);
   });
 
   it("Accounts points to HR for bank changes", async () => {
