@@ -2,6 +2,9 @@
  * This file provides functions to connect to backend APIs.
  */
 import { clearSession } from "./session";
+import useEmploymentStore from "@/store/employment";
+
+export const EMPLOYMENT_HEADER = "x-employment-id";
 
 type ApiResponse<T> = {
   data: T;
@@ -133,6 +136,22 @@ export class $api {
     return fetch($api.getUrl("auth/tokens", { params: { refreshToken } }));
   }
 
+  /**
+   * The employment this request acts in (F-01). Not for auth endpoints,
+   * nor for the list of employments the choice is made from.
+   */
+  private static employmentHeader(url: string): Record<string, string> {
+    const { selectedId } = useEmploymentStore.getState();
+    if (
+      !selectedId ||
+      url.includes("/auth/") ||
+      url.includes("/me/employments")
+    ) {
+      return {};
+    }
+    return { [EMPLOYMENT_HEADER]: selectedId };
+  }
+
   private static async handleRequest<T>(
     url: string,
     method: string,
@@ -149,6 +168,8 @@ export class $api {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         ...config?.headers,
+        // last, so a caller cannot act in another employment by mistake
+        ...$api.employmentHeader(url),
       },
       body: JSON.stringify(data),
     });

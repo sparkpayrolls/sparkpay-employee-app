@@ -34,6 +34,13 @@ export const user: User = {
 };
 
 export const company = { id: "company-a", name: "Example Company A" };
+export const companyB = { id: "company-b", name: "Example Company B" };
+
+/** GET /me/employments: one entry per company the person works for. */
+export const employments = [
+  { id: "employee-a", company },
+  { id: "employee-b", company: companyB },
+];
 
 export const dashboard = {
   amountEarnedThisMonth: 150000,

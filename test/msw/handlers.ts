@@ -61,6 +61,12 @@ export const handlers = [
     })
   ),
 
+  // employment context (F-01)
+  http.get(
+    api("me/employments"),
+    signedIn(() => ok(fixtures.employments))
+  ),
+
   // pay
   http.get(
     api("dashboards/employees"),

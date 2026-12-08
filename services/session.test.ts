@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import useStore from "@/store";
+import useEmploymentStore, { EMPLOYMENT_STORAGE_KEY } from "@/store/employment";
+import { employments } from "@/test/msw/fixtures";
 import { clearSession } from "./session";
 
 describe("clearSession (log-out)", () => {
@@ -25,6 +27,17 @@ describe("clearSession (log-out)", () => {
     expect(localStorage.getItem("refreshToken")).toBeNull();
     expect(sessionStorage.length).toBe(0);
     expect(useStore.getState().user).toBeNull();
+  });
+
+  it("forgets the employment list and the selected employment", () => {
+    useEmploymentStore.getState().setEmployments(employments);
+    useEmploymentStore.getState().select(employments[1].id);
+
+    clearSession();
+
+    expect(useEmploymentStore.getState().selectedId).toBeNull();
+    expect(useEmploymentStore.getState().employments).toEqual([]);
+    expect(localStorage.getItem(EMPLOYMENT_STORAGE_KEY)).toBeNull();
   });
 
   it("leaves non-personal preferences alone", () => {

@@ -80,7 +80,10 @@ describe("page smoke tests", () => {
 
     expect(await screen.findByText("January 2026")).toBeTruthy();
     expect(screen.getByText("February 2026")).toBeTruthy();
-    expect(screen.getAllByText(fixtures.company.name)).toHaveLength(2);
+    // ignore the company switcher's options
+    expect(
+      screen.getAllByText(fixtures.company.name, { ignore: "option" })
+    ).toHaveLength(2);
   });
 
   it("PayslipDetail shows the payslip", async () => {
@@ -105,7 +108,9 @@ describe("page smoke tests", () => {
     });
 
     expect(await screen.findByText("Payslip Not Found")).toBeTruthy();
-    expect(screen.queryByText(fixtures.company.name)).toBeNull();
+    expect(
+      screen.queryByText(fixtures.company.name, { ignore: "option" })
+    ).toBeNull();
   });
 
   it("Settings shows the profile, and Logout signs out", async () => {

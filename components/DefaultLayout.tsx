@@ -2,10 +2,13 @@ import React from "react";
 import { Outlet, Navigate, useLocation } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import Sidebar from "./Sidebar";
+import EmploymentSwitcher from "./EmploymentSwitcher";
+import useEmploymentStore from "@/store/employment";
 import { useDefaultLayout } from "../hooks/useDefaultLayout";
 
 const DefaultLayout: React.FC = () => {
   const { isAuthenticated, isLoading } = useDefaultLayout();
+  const employmentId = useEmploymentStore((state) => state.selectedId);
   const location = useLocation();
   // a one-off message from the page that sent the person here
   const notice = (location.state as { notice?: string } | null)?.notice;
@@ -41,7 +44,12 @@ const DefaultLayout: React.FC = () => {
               {notice}
             </p>
           )}
-          <Outlet />
+          <EmploymentSwitcher />
+          {/* keyed by employment: switching remounts the page, which loads
+              its data again for the new employment */}
+          <React.Fragment key={employmentId ?? "none"}>
+            <Outlet />
+          </React.Fragment>
         </main>
 
         {/* BottomNav for small screens - hidden on payslip detail to avoid overlapping its footer */}
