@@ -51,6 +51,7 @@ describe("EmploymentSwitcher", () => {
   it("is not shown to someone with one employment", async () => {
     signIn();
     server.use(http.get(api("me/employments"), () => ok([a])));
+    const seen = recordDashboardRequests();
     renderPage(<Dashboard />, { path: "/app/dashboard" });
 
     expect(
@@ -58,7 +59,7 @@ describe("EmploymentSwitcher", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Company" })).toBeNull();
     // the single employment is still sent
-    expect(useEmploymentStore.getState().selectedId).toBe(a.id);
+    await waitFor(() => expect(seen).toEqual([a.id]));
   });
 
   it("falls back to the first employment when the stored one is gone", async () => {

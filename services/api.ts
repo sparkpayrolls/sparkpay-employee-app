@@ -137,15 +137,18 @@ export class $api {
   }
 
   /**
-   * The employment this request acts in (F-01). Not for auth endpoints,
-   * nor for the list of employments the choice is made from.
+   * The employment this request acts in (F-01): the selected one, once the
+   * loaded list confirms it. Not for auth endpoints, nor for the list of
+   * employments the choice is made from.
    */
   private static employmentHeader(url: string): Record<string, string> {
-    const { selectedId } = useEmploymentStore.getState();
+    const { employments, selectedId } = useEmploymentStore.getState();
+    const path = url.slice(`${this.baseUrl}/`.length).split("?")[0];
     if (
       !selectedId ||
-      url.includes("/auth/") ||
-      url.includes("/me/employments")
+      !employments.some(({ id }) => id === selectedId) ||
+      path.startsWith("auth/") ||
+      path === "me/employments"
     ) {
       return {};
     }

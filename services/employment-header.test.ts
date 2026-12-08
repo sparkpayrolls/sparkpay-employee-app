@@ -39,6 +39,27 @@ describe("x-employment-id header", () => {
     expect(seen).toEqual([null]);
   });
 
+  it("is not sent from a stored choice until the employment list confirms it", async () => {
+    // e.g. app start, or a session that ended without log-out
+    localStorage.setItem("accessToken", tokens.accessToken);
+    useEmploymentStore.setState({ employments: [], selectedId: employments[1].id });
+    const seen = recordHeader("get", "users/me");
+
+    await $api.get("users/me");
+
+    expect(seen).toEqual([null]);
+  });
+
+  it("is sent to endpoints that only start like the employments list", async () => {
+    localStorage.setItem("accessToken", tokens.accessToken);
+    useEmploymentStore.getState().setEmployments(employments);
+    const seen = recordHeader("get", "me/employments-history");
+
+    await $api.get("me/employments-history");
+
+    expect(seen).toEqual([employments[0].id]);
+  });
+
   it("is never sent to auth endpoints", async () => {
     useEmploymentStore.getState().setEmployments(employments);
     const seen = recordHeader("post", "auth/login");
