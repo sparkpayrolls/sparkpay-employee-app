@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,7 +25,9 @@ jobs:
       - name: Install
         run: yarn install --frozen-lockfile
 
-      # No linter is configured in this repo yet; the type check stands in.
+      # No linter is configured in this repo yet, so there is no lint step.
+      # Without @types/react installed, tsc treats React imports as any:
+      # this catches errors in plain TypeScript, not in React props.
       - name: Typecheck
         run: yarn typecheck
 
