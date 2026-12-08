@@ -33,6 +33,9 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       include: ["**/*.test.{ts,tsx}"],
       exclude: ["node_modules/**", "dist/**"],
+      setupFiles: ["./test/setup.ts"],
+      // the MSW handlers answer on this origin (test/msw/handlers.ts)
+      env: { VITE_API_URL: "http://api.test" },
     },
   };
 });
