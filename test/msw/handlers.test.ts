@@ -14,6 +14,7 @@ describe("MSW handlers", () => {
 
   it.each([
     ["GET", "users/me", fixtures.user],
+    ["GET", "me/employments", fixtures.employments],
     ["GET", "dashboards/employees", fixtures.dashboard],
     ["GET", "employee-payrolls/payroll-history", fixtures.payrollHistory],
     ["GET", "employee-payrolls/payslip/payslip-1", fixtures.payslip],
@@ -40,6 +41,7 @@ describe("MSW handlers", () => {
 
   it.each([
     ["GET", "users/me"],
+    ["GET", "me/employments"],
     ["GET", "dashboards/employees"],
     ["GET", "employee-payrolls/payroll-history"],
     ["GET", "employee-payrolls/payslip/payslip-1"],

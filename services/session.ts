@@ -1,4 +1,5 @@
 import useStore from "@/store";
+import useEmploymentStore, { EMPLOYMENT_STORAGE_KEY } from "@/store/employment";
 
 /**
  * Log-out: forget the tokens and everything kept for this person. Calls no
@@ -9,4 +10,6 @@ export const clearSession = () => {
   localStorage.removeItem("refreshToken");
   sessionStorage.clear();
   useStore.setState({ user: null });
+  useEmploymentStore.getState().clear();
+  localStorage.removeItem(EMPLOYMENT_STORAGE_KEY);
 };
