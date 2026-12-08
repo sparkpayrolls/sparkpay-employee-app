@@ -20,3 +20,5 @@ Planning docs live in ../sparkpay-planning/. Read BUILD-PLAN.md and CODEBASE-MAP
 ## Branches and commits
 
 Branch names and commit messages start with the task ID, for example p0-01-block-bank-change.
+
+Work that matches no plan task uses the prefix chore-.
